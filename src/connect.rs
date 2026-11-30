@@ -936,13 +936,13 @@ fn assign_ipv6_from_extension(
                 let subnet_mask = !((1u128 << (128 - network_length)) - 1);
                 let base_ip_bits = u128::from(cidr.first_address()) & subnet_mask;
                 let capacity = 2u128.pow(128 - network_length as u32) - 1;
-                let ip_num = base_ip_bits | (combined as u128 % capacity);
+                let ip_num = base_ip_bits | (combined % capacity);
                 return Ipv6Addr::from(ip_num);
             }
             Extension::Range(_) => {
                 // If a range is provided, use it to assign an IP
                 if let Some(range) = cidr_range {
-                    return assign_ipv6_with_range(cidr, range, combined as u128);
+                    return assign_ipv6_with_range(cidr, range, combined);
                 }
             }
             _ => {}
@@ -1046,11 +1046,11 @@ fn assign_ipv6_with_range(cidr: Ipv6Cidr, range: u8, combined: u128) -> Ipv6Addr
 /// associated with the `Range`, `Session`, or `TTL` variants. If the `Extension` variant does
 /// not contain a value (i.e., it is not one of the aforementioned variants), the function returns
 /// `None`.
-fn extract_value_from_extension(extension: Extension) -> Option<u64> {
+fn extract_value_from_extension(extension: Extension) -> Option<u128> {
     match extension {
-        Extension::Range(value) => Some(value),
+        Extension::Range(value) => Some(value as u128),
         Extension::Session(value) => Some(value),
-        Extension::TTL(ttl) => Some(ttl),
+        Extension::TTL(ttl) => Some(ttl as u128),
         _ => None,
     }
 }

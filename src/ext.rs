@@ -13,7 +13,7 @@ pub enum Extension {
     None,
     TTL(u64),
     Range(u64),
-    Session(u64),
+    Session(u128),
 }
 
 impl Extension {
@@ -128,8 +128,12 @@ fn parse_range_extension(s: &str) -> Extension {
 /// If the string is empty, the function returns `Extensions::None`.
 #[inline(always)]
 fn parse_session_extension(s: &str) -> Extension {
-    let hash = fxhash::hash64(s.as_bytes());
-    Extension::Session(hash)
+    let hi = fxhash::hash64(s.as_bytes()) as u128;
+    let mut buf = Vec::with_capacity(s.len() + 3);
+    buf.extend_from_slice(s.as_bytes());
+    buf.extend_from_slice(b":v6");
+    let lo = fxhash::hash64(&buf) as u128;
+    Extension::Session((hi << 64) | lo)
 }
 
 /// Parses a TTL (Time To Live) extension string.
